@@ -22,7 +22,7 @@ It saves running and startup configurations locally, on a backup server, and opt
 Example:  
 ```bash
 ansible-playbook -i inventory.yml -l sw2 -e "config_file=2025-11-07_20-12-13_startup.cfg" rollback_config.yml
-
+``` 
 ### Installation
 1. Clone the repo
 <pre> ```
