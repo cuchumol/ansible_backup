@@ -1,0 +1,24 @@
+- name: Push Huawei backups to GitHub
+  hosts: localhost
+  gather_facts: no
+
+  vars_files:
+    - credentials/git.yml
+
+  tasks:
+    - name: Add files to git
+      shell: git add .
+      args:
+        chdir: backups
+
+    - name: Commit changes if any
+      shell: git commit -m "Backup on $(date -Iseconds)" || echo "No changes"
+      args:
+        chdir: backups
+
+    - name: Push to GitHub
+      shell: git push "https://{{ github_user }}:{{ github_token }}@github.com/{{ github_user }}/ce_backups.git" main
+      args:
+        chdir: backups
+      register: push_result
+      failed_when: push_result.rc not in [0,1]

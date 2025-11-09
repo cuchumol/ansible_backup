@@ -1,0 +1,30 @@
+---
+- name: Save and set startup configuration on Huawei devices
+  hosts: cloudengine
+  connection: network_cli
+  gather_facts: false
+
+  vars_files:
+    - credentials/huawei.yml
+
+  vars:
+    ansible_user: "{{ username }}"
+    ansible_password: "{{ password }}"
+    ansible_network_os: community.network.ce
+
+  tasks:
+    - name: "Run saved current configuration"
+      ansible.netcommon.cli_command:
+        command: |
+          save vrpcfg.cfg
+          Y
+          Y
+        #prompt: "(?s)Are you sure to continue\\?\\s*\\[Y/N\\]"
+        #answer: "Y"
+        #sendonly: true
+        #timeout: 60
+
+    - name: "Set next-startup configuration"
+      ansible.netcommon.cli_command:
+        command: startup saved-configuration vrpcfg.cfg
+

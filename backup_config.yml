@@ -1,0 +1,69 @@
+---
+- name: Save and set startup configuration on Huawei devices
+  hosts: cloudengine
+  connection: network_cli
+  gather_facts: false
+
+  vars_files:
+    - credentials/huawei.yml
+
+  vars:
+    ansible_user: "{{ username }}"
+    ansible_password: "{{ password }}"
+    ansible_network_os: community.network.ce
+
+
+  tasks:
+    - name: Generate single backup timestamp
+      ansible.builtin.set_fact:
+        backup_timestamp: "{{ lookup('pipe', 'date +%Y-%m-%d_%H-%M-%S') }}"
+      run_once: true
+
+    - name: Fetch running configuration
+      ansible.netcommon.cli_command:
+        command: display current-configuration
+      register: running_config
+
+    - name: Fetch startup(saved) configuration
+      ansible.netcommon.cli_command:
+        command: display saved-configuration
+      register: startup_config
+
+    - name: Ensure backup directory exists
+      file:
+        path: "backups/{{ ansible_host }}"
+        state: directory
+        mode: '0755'
+      delegate_to: localhost
+
+    - name: Save running configuration to local file
+      copy:
+        content: "{{ running_config.stdout }}"
+        dest: "backups/{{ ansible_host }}/running.cfg"
+      delegate_to: localhost
+
+    - name: Save startup(saved) configuration to local file
+      copy:
+        content: "{{ startup_config.stdout }}"
+        dest: "backups/{{ ansible_host }}/startup.cfg"
+      delegate_to: localhost
+
+    - name: Ensure dated backup directory on SFTP server exists
+      ansible.builtin.shell: |
+        ssh {{ backup_server_user }}@{{ backup_server_ip }} "mkdir -p /home/{{ backup_server_user }}/backups/{{ ansible_host }}"
+      delegate_to: localhost
+
+    - name: Upload running config to backup server via scp
+      ansible.builtin.command: >
+        scp
+        backups/{{ ansible_host }}/running.cfg
+        {{ backup_server_user }}@{{ backup_server_ip }}:/home/{{ backup_server_user }}/backups/{{ ansible_host }}/{{ backup_timestamp }}_running.cfg
+      delegate_to: localhost
+
+
+    - name: Upload startup config to backup server via scp
+      ansible.builtin.command: >
+        scp
+        backups/{{ ansible_host }}/running.cfg
+        {{ backup_server_user }}@{{ backup_server_ip }}:/home/{{ backup_server_user }}/backups/{{ ansible_host }}/{{ backup_timestamp }}_startup.cfg
+      delegate_to: localhost
