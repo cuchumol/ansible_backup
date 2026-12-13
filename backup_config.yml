@@ -64,6 +64,6 @@
     - name: Upload startup config to backup server via scp
       ansible.builtin.command: >
         scp
-        backups/{{ ansible_host }}/running.cfg
+        backups/{{ ansible_host }}/startup.cfg
         {{ backup_server_user }}@{{ backup_server_ip }}:/home/{{ backup_server_user }}/backups/{{ ansible_host }}/{{ backup_timestamp }}_startup.cfg
       delegate_to: localhost
