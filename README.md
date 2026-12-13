@@ -68,7 +68,7 @@ Host backup_server_host_ip
     IdentitiesOnly yes
 ```
 10. The backups/ directory stores current running and startup configurations of network devices. You can link it to a separate Git repository to automatically push updated configs. Additionally, you can configure automatic Telegram notifications whenever a configuration file changes. You need to create Repository secrets: TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID. Also you need to create a workflow file .github/workflows/notify_tg.yml in your backup repository:
-     ```bash
+```bash
 name: Notify Telegram on config changes
 
 on:
