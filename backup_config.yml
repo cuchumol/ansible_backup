@@ -12,7 +12,6 @@
     ansible_password: "{{ password }}"
     ansible_network_os: community.network.ce
 
-
   tasks:
     - name: Generate single backup timestamp
       ansible.builtin.set_fact:
@@ -30,28 +29,32 @@
       register: startup_config
 
     - name: Ensure backup directory exists
-      file:
+      ansible.builtin.file:
         path: "backups/{{ ansible_host }}"
         state: directory
-        mode: '0755'
+        mode: "0755"
       delegate_to: localhost
 
     - name: Save running configuration to local file
-      copy:
+      ansible.builtin.copy:
         content: "{{ running_config.stdout }}"
         dest: "backups/{{ ansible_host }}/running.cfg"
+        mode: '0600'
       delegate_to: localhost
 
     - name: Save startup(saved) configuration to local file
-      copy:
+      ansible.builtin.copy:
         content: "{{ startup_config.stdout }}"
         dest: "backups/{{ ansible_host }}/startup.cfg"
+        mode: '0600'
       delegate_to: localhost
 
     - name: Ensure dated backup directory on SFTP server exists
       ansible.builtin.shell: |
         ssh {{ backup_server_user }}@{{ backup_server_ip }} "mkdir -p /home/{{ backup_server_user }}/backups/{{ ansible_host }}"
       delegate_to: localhost
+      changed_when: true
+
 
     - name: Upload running config to backup server via scp
       ansible.builtin.command: >
@@ -59,7 +62,7 @@
         backups/{{ ansible_host }}/running.cfg
         {{ backup_server_user }}@{{ backup_server_ip }}:/home/{{ backup_server_user }}/backups/{{ ansible_host }}/{{ backup_timestamp }}_running.cfg
       delegate_to: localhost
-
+      changed_when: true
 
     - name: Upload startup config to backup server via scp
       ansible.builtin.command: >
@@ -67,3 +70,4 @@
         backups/{{ ansible_host }}/startup.cfg
         {{ backup_server_user }}@{{ backup_server_ip }}:/home/{{ backup_server_user }}/backups/{{ ansible_host }}/{{ backup_timestamp }}_startup.cfg
       delegate_to: localhost
+      changed_when: true

@@ -1,25 +1,28 @@
+---
 - name: Push Huawei backups to GitHub
   hosts: localhost
-  gather_facts: no
+  gather_facts: false
 
   vars_files:
     - credentials/git.yml
 
   tasks:
-    - name: Add files to git
-      shell: git add .
+    - name: Add files to git # noqa: command-instead-of-module
+      ansible.builtin.command: git add .
       args:
         chdir: backups
+      changed_when: false
 
-    - name: Commit changes if any
-      shell: git diff --cached --quiet || git commit -m "Backup on $(date -Iseconds)"
+    - name: Commit changes if any # noqa: command-instead-of-module
+      ansible.builtin.shell: git diff --cached --quiet || git commit -m "Backup on $(date -Iseconds)"
       args:
         chdir: backups
+      register: commit_result
+      changed_when: commit_result.stdout | length > 0
 
-    - name: Push to GitHub
-      shell: git push "https://{{ github_user }}:{{ github_token }}@github.com/{{ github_user }}/ce_backups.git" main
+    - name: Push to GitHub # noqa: command-instead-of-module
+      ansible.builtin.command: git push "https://{{ github_user }}:{{ github_token }}@github.com/{{ github_user }}/ce_backups.git" main
       args:
         chdir: backups
-      register: push_result
-      failed_when: push_result.rc not in [0,1]
-
+      changed_when: true
+      no_log: true

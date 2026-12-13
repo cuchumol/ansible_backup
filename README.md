@@ -21,7 +21,7 @@ It saves running and startup configurations locally, on a backup server, and opt
 - rollback_config.yml loads a selected configuration version, sets it as startup configuration and reboots the device   
 Example:  
 ```bash
-ansible-playbook -i inventory.yml -l sw2 -e "config_file=2025-11-07_20-12-13_startup.cfg" rollback_config.yml
+ansible-playbook -i inventory.ini -l sw2 -e "config_file=2025-11-07_20-12-13_startup.cfg" rollback_config.yml
 ``` 
 ### Installation
 1. Clone the repo
@@ -31,7 +31,7 @@ cd ansible_backup
 ```
 2. Install system dependencies
 ```bash
-sudo apt update && sudo apt install -y python3 python3-venv python3-pip sshpass git
+sudo apt update && sudo apt install -y python3 python3-venv python3-pip sshpass git libssh-dev
 ``` 
 3. Create and activate a virtual enviroment
 ```bash
@@ -41,6 +41,7 @@ source venv/bin/activate
 4. Install python dependencies
 ```bash
 pip install -r requirements.txt  
+ansible-galaxy collection install -r requirements.yml
 ```
 5. Create .env file and fill in all variables
 6. Export enviroment variables
@@ -111,6 +112,6 @@ jobs:
 ``` 
 11. You can schedule automatic configuration saves and backups in crontab 
 ```bash
-0 21 * * * cd /home/test/test && /home/test/test/venv/bin/ansible-playbook -i inventory.yml playbooks/set_startup.yml >> /home/test/test/logs/set_startup.log 2>&1
-0 22 * * * cd /home/test/test && /home/test/test/venv/bin/ansible-playbook -i inventory.yml playbooks/2backup.yml >> /home/test/test/logs/2backup.log 2>&1
+0 21 * * * cd /home/test/test && /bin/bash -c 'set -a; . ./.env; set +a; /home/test/test/venv/bin/ansible-playbook -i inventory.ini playbooks/set_startup.yml' >> /home/test/test/logs/set_startup.log 2>&1
+0 22 * * * cd /home/test/test && /bin/bash -c 'set -a; . ./.env; set +a; /home/test/test/venv/bin/ansible-playbook -i inventory.ini playbooks/2backup.yml' >> /home/test/test/logs/2backup.log 2>&1
 ```

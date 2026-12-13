@@ -1,3 +1,4 @@
+---
 - name: Rollback configuration on Huawei
   hosts: cloudengine
   connection: network_cli
@@ -12,17 +13,23 @@
     ansible_network_os: community.network.ce
     ansible_user: "{{ username }}"
     ansible_password: "{{ password }}"
-    config_file: "{{ config_file | default('') }}"
-    #host_ip: "{{ host_ip | default('') }}"
+    config_file: ""
     temp_dir: "/tmp"
 
   tasks:
+    - name: Allow rollback of exactly one switch
+      ansible.builtin.assert:
+        that: ansible_play_hosts_all | length == 1
+        fail_msg: "Limit the run to exactly one switch with -l, for example: -l sw2"
+      run_once: true
+
     - name: Check that config_file was provided
       ansible.builtin.fail:
-        msg: "You must pass config_file=<filename> and host_ip=<ip_address> via -e"
+        msg: "Pass the backup file name with -e config_file=<filename>"
       when: config_file == ''
       run_once: true
       delegate_to: localhost
+
 
     - name: Download config from backup server to controller
       ansible.builtin.command: >
@@ -30,6 +37,7 @@
         {{ backup_server_user }}@{{ backup_server_ip }}:/home/{{ backup_server_user }}/backups/{{ ansible_host }}/{{ config_file }}
         {{ temp_dir }}/{{ config_file }}
       delegate_to: localhost
+      changed_when: true
 
     - name: Upload config to Huawei via SFTP (password auth)
       ansible.builtin.command: >
@@ -38,6 +46,11 @@
       args:
         stdin: "put {{ temp_dir }}/{{ config_file }} vrpcfg.cfg\nexit\n"
       delegate_to: localhost
+      changed_when: true
+
+    - name: Set next startup configuration
+      ansible.netcommon.cli_command:
+        command: startup saved-configuration vrpcfg.cfg
 
     - name: Send reboot command
       ansible.netcommon.cli_command:
@@ -49,7 +62,15 @@
       ansible.builtin.command: >
         rm {{ temp_dir }}/{{ config_file }}
       delegate_to: localhost
+      changed_when: true
 
+
+    - name: Wait until the switch starts rebooting
+      ansible.builtin.pause:
+        seconds: 180
+
+    - name: Drop the old SSH session
+      ansible.builtin.meta: reset_connection
 
     - name: Wait for switch to come back
       ansible.netcommon.cli_command:
@@ -59,4 +80,5 @@
       delay: 60
       until: check_reboot is succeeded
 
-- import_playbook: push_github.yml
+- name: Push backups to GitHub
+  ansible.builtin.import_playbook: push_github.yml

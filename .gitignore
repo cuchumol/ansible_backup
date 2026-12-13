@@ -2,3 +2,4 @@
 logs/
 backups/
 venv/
+.ansible/

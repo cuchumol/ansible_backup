@@ -1,3 +1,6 @@
-- import_playbook: backup_config.yml
-- import_playbook: push_github.yml
+---
+- name: Back up configurations
+  ansible.builtin.import_playbook: backup_config.yml
 
+- name: Push backups to GitHub
+  ansible.builtin.import_playbook: push_github.yml
