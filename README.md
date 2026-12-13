@@ -112,6 +112,6 @@ jobs:
 ``` 
 11. You can schedule automatic configuration saves and backups in crontab 
 ```bash
-0 21 * * * cd /home/test/test && /bin/bash -c 'set -a; . ./.env; set +a; /home/test/test/venv/bin/ansible-playbook -i inventory.ini playbooks/set_startup.yml' >> /home/test/test/logs/set_startup.log 2>&1
-0 22 * * * cd /home/test/test && /bin/bash -c 'set -a; . ./.env; set +a; /home/test/test/venv/bin/ansible-playbook -i inventory.ini playbooks/2backup.yml' >> /home/test/test/logs/2backup.log 2>&1
+0 21 * * * cd /home/test/test && /bin/bash -c 'set -a; . ./.env; set +a; /home/test/test/venv/bin/ansible-playbook -i inventory.ini set_startup.yml' >> /home/test/test/logs/set_startup.log 2>&1
+0 22 * * * cd /home/test/test && /bin/bash -c 'set -a; . ./.env; set +a; /home/test/test/venv/bin/ansible-playbook -i inventory.ini 2backup.yml' >> /home/test/test/logs/2backup.log 2>&1
 ```
