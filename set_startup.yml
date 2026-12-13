@@ -1,16 +1,10 @@
 ---
 - name: Save and set startup configuration on Huawei devices
   hosts: cloudengine
-  connection: network_cli
   gather_facts: false
 
   vars_files:
     - credentials/huawei.yml
-
-  vars:
-    ansible_user: "{{ username }}"
-    ansible_password: "{{ password }}"
-    ansible_network_os: community.network.ce
 
   tasks:
     - name: "Run saved current configuration"

@@ -1,18 +1,21 @@
 ---
 - name: Save and set startup configuration on Huawei devices
   hosts: cloudengine
-  connection: network_cli
   gather_facts: false
 
   vars_files:
     - credentials/huawei.yml
 
-  vars:
-    ansible_user: "{{ username }}"
-    ansible_password: "{{ password }}"
-    ansible_network_os: community.network.ce
-
   tasks:
+    - name: TEMP check variables
+      ansible.builtin.debug:
+        msg:
+          - "connection={{ ansible_connection }}"
+          - "os={{ ansible_network_os }}"
+          - "user={{ ansible_user }}"
+          - "password set={{ ansible_password | length > 0 }}"
+          - "backup={{ backup_server_user }}@{{ backup_server_ip }}"
+
     - name: Generate single backup timestamp
       ansible.builtin.set_fact:
         backup_timestamp: "{{ lookup('pipe', 'date +%Y-%m-%d_%H-%M-%S') }}"

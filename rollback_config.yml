@@ -1,7 +1,6 @@
 ---
 - name: Rollback configuration on Huawei
   hosts: cloudengine
-  connection: network_cli
   gather_facts: false
 
   vars_files:
@@ -10,9 +9,6 @@
   vars:
     sftp_ansible_user: "{{ sftp_username }}"
     sftp_ansible_password: "{{ sftp_password }}"
-    ansible_network_os: community.network.ce
-    ansible_user: "{{ username }}"
-    ansible_password: "{{ password }}"
     config_file: ""
     temp_dir: "/tmp"
 
@@ -41,12 +37,15 @@
 
     - name: Upload config to Huawei via SFTP (password auth)
       ansible.builtin.command: >
-        sshpass -p "{{ sftp_ansible_password }}"
-        sftp {{ sftp_ansible_user }}@{{ ansible_host }}
+        sshpass -e sftp -oBatchMode=no -b -
+        {{ sftp_ansible_user }}@{{ ansible_host }}
       args:
-        stdin: "put {{ temp_dir }}/{{ config_file }} vrpcfg.cfg\nexit\n"
+        stdin: "put {{ temp_dir }}/{{ config_file }} vrpcfg.cfg\n"
+      environment:
+        SSHPASS: "{{ sftp_ansible_password }}"
       delegate_to: localhost
       changed_when: true
+      no_log: true
 
     - name: Set next startup configuration
       ansible.netcommon.cli_command:
